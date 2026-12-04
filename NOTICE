@@ -1,0 +1,7 @@
+This project is an independent HTTP client for garlic-savemgr
+(https://github.com/earthonion/garlic-savemgr). It contains no garlic-savemgr
+source code; the manager must be obtained and installed by the user.
+
+The `assets/` directory contains a prepared save (ASAV + sce_sys metadata) and
+the AES state values needed to compute its integrity trailer. Those assets are
+user-prepared data for installing a save into the user's own game.

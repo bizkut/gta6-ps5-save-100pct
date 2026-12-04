@@ -1,0 +1,26 @@
+name: release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: ghcr.io/ps5-payload-dev/sdk:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate blob
+        run: python3 tools/mkblob.py
+      - name: Build
+        run: make PS5_PAYLOAD_SDK=/opt/ps5-payload-sdk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gta6-save-100pct
+          path: gta6-save-100pct.elf
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: gta6-save-100pct.elf
