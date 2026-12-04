@@ -47,7 +47,8 @@ Progress log: `/data/garlic/auto100.log`.
    (`exists:false` required) and `import_finish`.
 
 Verified on two consoles: installs with and without existing saves; second run
-selects the next slot (`0000` then `0001`).
+selects the next slot (`0000` then `0001`). Empty-profile installs were launched
+in-game and the saves worked.
 
 ## Troubleshooting
 
