@@ -89,18 +89,24 @@ static int http(int method_get, const char *path, const void *body, size_t len,
         if (w <= 0) { close(fd); return -1; }
         off += (size_t)w;
     }
-    char buf[8192];
+    char tmp[4096];
+    char *dst = out ? out : tmp;
+    size_t cap = out ? outlen - 1 : sizeof tmp - 1;
     size_t got = 0;
+    int truncated = 0;
     for (;;) {
-        ssize_t r = recv(fd, buf + got, sizeof buf - 1 - got, 0);
+        ssize_t r = recv(fd, tmp, sizeof tmp, 0);
         if (r <= 0) break;
-        got += (size_t)r;
-        if (got >= sizeof buf - 1) break;
+        size_t room = cap > got ? cap - got : 0;
+        size_t take = (size_t)r < room ? (size_t)r : room;
+        if (take) memcpy(dst + got, tmp, take);
+        if ((size_t)r > take) truncated = 1;
+        got += take;
     }
     close(fd);
-    buf[got] = 0;
-    if (out && outlen) { strncpy(out, buf, outlen - 1); out[outlen - 1] = 0; }
-    return (strstr(buf, " 200 ") && !strstr(buf, "\"error\"")) ? 0 : -1;
+    if (out && outlen) dst[got] = 0;
+    if (truncated && out) return -2;
+    return (strstr(dst, " 200 ") && !strstr(dst, "\"error\"")) ? 0 : -1;
 }
 
 static int upload(const char *name, const void *data, size_t len)
@@ -175,7 +181,13 @@ int main(void)
 
     char saves[131072];
     memset(saves, 0, sizeof saves);
-    if (http(1, "/api/saves", NULL, 0, saves, sizeof saves) != 0) {
+    int rc = http(1, "/api/saves", NULL, 0, saves, sizeof saves);
+    if (rc == -2) {
+        alog("save list too large; aborting");
+        notify("auto100: save list too large; nothing installed");
+        return 1;
+    }
+    if (rc != 0) {
         alog("no manager on 8082");
         notify("auto100: garlic-savemgr not running on 8082");
         return 1;
