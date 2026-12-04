@@ -18,9 +18,7 @@ manager: it talks to an already-running **garlic-savemgr** on port `8082`.
 ## Steps
 
 1. Inject `garlic-savemgr` and open its page once to confirm `8082` responds.
-2. In GTA VI, play for a few minutes and create a manual save (recommended
-   backup/baseline; an empty save profile also works), then **close the game
-   completely**.
+2. **Close GTA VI completely** (do not leave it suspended).
 3. Send this payload to elfldr:
 
    ```sh
@@ -31,6 +29,9 @@ manager: it talks to an already-running **garlic-savemgr** on port `8082`.
 
 4. Wait for `auto100: installed 100% save into slot NNNN`.
 5. Launch GTA VI and load the new save.
+
+> An empty save profile works; no manual save is required beforehand. Keep at
+> least one of the 15 manual slots free.
 
 > Loading and playing the installed save will make the game rewrite its
 > **autosave** (`sdimg_sce_sdmemory`). Existing **manual** saves are not touched.
