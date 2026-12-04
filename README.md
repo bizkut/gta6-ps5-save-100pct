@@ -37,10 +37,13 @@ manager: it talks to an already-running **garlic-savemgr** on port `8082`.
 > An empty save profile works; no manual save is required beforehand. Keep at
 > least one of the 15 manual slots free.
 
-> **Autosave:** loading and playing the installed save will replace your
-> existing autosave (`sdimg_sce_sdmemory`). The installer itself only adds a
-> free manual slot; existing manual save files are not modified. That is why you
-> should keep a manual save and a backup of it before installing.
+> **Autosave:** the installer leaves the autosave (`sdimg_sce_sdmemory`)
+> untouched and only adds a free manual slot; existing manual save files are
+> not modified. If you load/play the installed save, the game may later
+> overwrite the autosave with that progress on its next autosave. In testing,
+> autosave bytes were still unchanged after Continue selected the manual save.
+> That is why you should keep a manual save and a backup of it before
+> installing.
 >
 > In testing, `Continue` selected the newest manual save even when its ASAV
 > header time was older than the autosave. To resume your own game, use
