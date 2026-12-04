@@ -11,7 +11,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    container: ghcr.io/ps5-payload-dev/sdk:latest
+    container: ps5freebsd/ps5-payload-sdk:clang18
     steps:
       - uses: actions/checkout@v4
       - name: Generate blob
