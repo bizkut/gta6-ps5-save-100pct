@@ -20,8 +20,8 @@ manager: it talks to an already-running **garlic-savemgr** on port `8082`.
 1. Inject `garlic-savemgr` and open its page once to confirm `8082` responds.
 2. **Create a manual save of your current game and back it up** (export it with
    the manager) before injecting. `Continue` can select the newest/last-added
-   manual save instead of your autosave, and playing that save will replace the
-   autosave.
+   manual save instead of your autosave; playing that save may overwrite the
+   autosave at the game's next autosave.
 3. **Close GTA VI completely** (do not leave it suspended).
 4. Send this payload to elfldr:
 
