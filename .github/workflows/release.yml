@@ -14,10 +14,14 @@ jobs:
     container: ps5freebsd/ps5-payload-sdk:clang18
     steps:
       - uses: actions/checkout@v4
-      - name: Generate blob
-        run: python3 tools/mkblob.py
-      - name: Build
+      - name: Generate build inputs
+        run: |
+          python3 tools/mkui.py
+          python3 tools/mkblob.py
+      - name: Build payload
         run: make PS5_PAYLOAD_SDK=/opt/ps5-payload-sdk
+      - name: Rename artifact
+        run: cp garlic-savemgr.elf gta6-save-100pct.elf
       - uses: actions/upload-artifact@v4
         with:
           name: gta6-save-100pct

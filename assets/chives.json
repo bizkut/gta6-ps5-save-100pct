@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "platform": "PS5",
+  "title_id": "PPSA38500",
+  "save_directory": "SAVEDATASARC0000",
+  "save_format": "ppr",
+  "encrypted_name": "sdimg_SAVEDATASARC0000",
+  "original_image_size_bytes": 17301504,
+  "pfs": {
+    "version": 2,
+    "block_size_bytes": 32768,
+    "block_count": 1024,
+    "mode_raw": 13,
+    "backup_header_count": 1, "fs_ext": 0
+  },
+  "sfo": {"savedata_blocks": 64, "system_blocks": 64}
+,
+  "ownership": [
+    {"path":"SARC0000","uid":0,"gid":0,"mode":509},
+    {"path":"sce_sys","uid":0,"gid":0,"mode":511},
+    {"path":"sce_sys/param.sfo","uid":0,"gid":0,"mode":509},
+    {"path":"sce_sys/keystone","uid":0,"gid":0,"mode":509},
+    {"path":"sce_sys/icon0.png","uid":0,"gid":0,"mode":509}
+  ]
+}

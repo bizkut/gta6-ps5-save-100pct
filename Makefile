@@ -1,21 +1,45 @@
 PS5_PAYLOAD_SDK ?= /opt/ps5-payload-sdk
+VERSION ?= 2.0.2
+
 PS5_CC := $(PS5_PAYLOAD_SDK)/bin/prospero-clang
 PS5_INCDIR := $(PS5_PAYLOAD_SDK)/target/include
 PS5_LIBDIR := $(PS5_PAYLOAD_SDK)/target/lib
-AUTO100_TIME ?= 946684800
-CFLAGS := -O2 -Wall -D_BSD_SOURCE -std=gnu11 -Isrc -I$(PS5_INCDIR) -DAUTO100_HEADER_TIME=$(AUTO100_TIME)
-LDFLAGS := -L$(PS5_LIBDIR)
-LIBS := -lkernel_sys -lkernel -lSceUserService -lSceNet
 
-all: gta6-save-100pct.elf
+AUTO100_DEFS ?=
+CFLAGS := -O2 -Wall -D_BSD_SOURCE -std=gnu11 -Isrc -I$(PS5_INCDIR)
+SQLITE_FLAGS := -DSQLITE_OMIT_LOAD_EXTENSION -DSQLITE_THREADSAFE=0 -DSQLITE_OMIT_WAL -w
+LDFLAGS := -L$(PS5_LIBDIR)
+LIBS := -lkernel_sys -lkernel -lSceSystemService -lSceUserService -lSceFsInternalForVsh -lSceRegMgr -lSceNet
+I18N_FILES := $(wildcard src/i18n/*.js)
+CMP_SRCS := $(wildcard src/CMP/*.c)
+PREVIEW_DIR ?= /tmp/garlic-savemgr-ui-preview
+PREVIEW_PORT ?= 8082
+
+all: garlic-savemgr.elf
 
 .DELETE_ON_ERROR:
 
-src/blob.h: tools/mkblob.py assets/final_100pct_SARC.asav assets/keys.json assets/param.sfo assets/keystone assets/icon0.png
-	python3 tools/mkblob.py
+src/ui.h: src/ui.html src/i18n $(I18N_FILES)
+	python3 tools/mkui.py
 
-gta6-save-100pct.elf: src/main.c src/sha256.c src/sha256.h src/blob.h
-	$(PS5_CC) $(CFLAGS) $(LDFLAGS) -o $@ src/main.c src/sha256.c $(LIBS)
+src/sqlite3.o: src/sqlite3.c
+	$(PS5_CC) -O2 -D_BSD_SOURCE -std=gnu11 -I$(PS5_INCDIR) $(SQLITE_FLAGS) -c -o $@ $<
+
+src/miniz_tinfl.o: src/miniz_tinfl.c
+	$(PS5_CC) -O2 -D_BSD_SOURCE -std=gnu11 -Isrc -I$(PS5_INCDIR) -w -c -o $@ $<
+
+garlic-savemgr.elf: src/main.c src/auto100.c src/sha256.c src/sha256.h src/auto100_blob.h src/auto100.h src/sfo_account.h src/ui.h src/sqlite3.o src/miniz_tinfl.o $(CMP_SRCS)
+	$(PS5_CC) $(CFLAGS) $(LDFLAGS) -o $@ src/main.c $(AUTO100_DEFS) src/auto100.c src/sha256.c src/miniz_tinfl.o src/sqlite3.o $(CMP_SRCS) $(LIBS)
 
 clean:
-	rm -f gta6-save-100pct.elf src/blob.h
+	rm -f garlic-savemgr.elf src/ui.h src/sqlite3.o src/miniz_tinfl.o src/_ui_tmp.html
+
+ui-preview: src/ui.html src/i18n $(I18N_FILES)
+	mkdir -p $(PREVIEW_DIR)
+	sed 's/__VERSION__/local-preview/g' src/ui.html > $(PREVIEW_DIR)/index.html
+	for file in $(I18N_FILES); do sed -i '/^"__I18N_DICTIONARIES__";$$/r '"$$file" $(PREVIEW_DIR)/index.html; done
+	sed -i '/^"__I18N_DICTIONARIES__";$$/d' $(PREVIEW_DIR)/index.html
+	@echo "UI preview: http://127.0.0.1:$(PREVIEW_PORT)/"
+	cd $(PREVIEW_DIR) && python3 -m http.server $(PREVIEW_PORT) --bind 0.0.0.0
+
+.PHONY: all clean ui-preview

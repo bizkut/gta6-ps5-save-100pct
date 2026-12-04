@@ -1,4 +1,7 @@
+garlic-savemgr.elf
 gta6-save-100pct.elf
-src/blob.h
+src/ui.h
+src/auto100_blob.h
+src/*.o
 __pycache__/
 .DS_Store
