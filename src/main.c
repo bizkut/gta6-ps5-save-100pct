@@ -216,7 +216,12 @@ int main(void)
     snprintf(name, sizeof name, "SARC%04d", slot);
     memset(asav + 0x128, 0, 0x28);
     memcpy(asav + 0x128, name, strlen(name));
-    put64(asav + 0x20, (uint64_t)time(NULL));
+    /* Keep the manual save older than the live autosave: the console expects
+     * the autosave to be the newest entry (Continue target). */
+#ifndef AUTO100_HEADER_TIME
+#define AUTO100_HEADER_TIME 946684800ULL /* 2000-01-01 fallback */
+#endif
+    put64(asav + 0x20, (uint64_t)AUTO100_HEADER_TIME);
     put32(asav + 0x15C, (uint32_t)slot);
     put32(asav + 0x160, 0);
     put32(asav + 0x160, jenkins(asav, HDR));

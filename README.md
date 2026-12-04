@@ -18,8 +18,12 @@ manager: it talks to an already-running **garlic-savemgr** on port `8082`.
 ## Steps
 
 1. Inject `garlic-savemgr` and open its page once to confirm `8082` responds.
-2. **Close GTA VI completely** (do not leave it suspended).
-3. Send this payload to elfldr:
+2. **Create a manual save of your current game and back it up** (export it with
+   the manager) before injecting. `Continue` can select the newest/last-added
+   manual save instead of your autosave, and playing that save will replace the
+   autosave.
+3. **Close GTA VI completely** (do not leave it suspended).
+4. Send this payload to elfldr:
 
    ```sh
    nc <ps5-ip> 9021 < gta6-save-100pct.elf
@@ -27,14 +31,20 @@ manager: it talks to an already-running **garlic-savemgr** on port `8082`.
    curl --data-binary @gta6-save-100pct.elf http://<ps5-ip>:9021/
    ```
 
-4. Wait for `auto100: installed 100% save into slot NNNN`.
-5. Launch GTA VI and load the new save.
+5. Wait for `auto100: installed 100% save into slot NNNN`.
+6. Launch GTA VI and load the new save.
 
 > An empty save profile works; no manual save is required beforehand. Keep at
 > least one of the 15 manual slots free.
 
-> **Autosave:** the installed save will replace your existing autosave
-> (`sdimg_sce_sdmemory`) once loaded. Existing **manual** saves are not touched.
+> **Autosave:** loading and playing the installed save will replace your
+> existing autosave (`sdimg_sce_sdmemory`). The installer itself only adds a
+> free manual slot; existing manual save files are not modified. That is why you
+> should keep a manual save and a backup of it before installing.
+>
+> In testing, `Continue` selected the newest manual save even when its ASAV
+> header time was older than the autosave. To resume your own game, use
+> **Load Game** and pick your save/autosave explicitly.
 
 Progress log: `/data/garlic/auto100.log`.
 
