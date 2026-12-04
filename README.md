@@ -33,8 +33,8 @@ manager: it talks to an already-running **garlic-savemgr** on port `8082`.
 > An empty save profile works; no manual save is required beforehand. Keep at
 > least one of the 15 manual slots free.
 
-> Loading and playing the installed save will make the game rewrite its
-> **autosave** (`sdimg_sce_sdmemory`). Existing **manual** saves are not touched.
+> **Autosave:** the installed save will replace your existing autosave
+> (`sdimg_sce_sdmemory`) once loaded. Existing **manual** saves are not touched.
 
 Progress log: `/data/garlic/auto100.log`.
 
